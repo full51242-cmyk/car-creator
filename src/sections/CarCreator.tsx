@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from 'react'
-import { ArrowRight, Check, LoaderCircle, RotateCcw, Sparkles } from 'lucide-react'
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
+import { ArrowRight, Check, ImagePlus, LoaderCircle, RotateCcw, Sparkles, X } from 'lucide-react'
 import { carTypes } from '../data/cars'
 import type { CarCreatorConfig } from '../data/carCreator'
 import { formatCurrency } from '../data/site'
@@ -9,6 +9,8 @@ const examples = ['Wedding ride', 'Night drive', 'Airport VIP']
 const wheelLabels = { stock: 'Stock', sport: 'Sport', forged: 'Forged' }
 const interiorLabels = { black: 'Black leather', red: 'Red leather', tan: 'Tan leather' }
 const extraKeys = Object.keys(EXTRAS) as ExtraKey[]
+const acceptedPhotoTypes = ['image/jpeg', 'image/png', 'image/webp']
+const maxPhotoSize = 5 * 1024 * 1024
 
 function isCarCreatorConfig(value: unknown): value is CarCreatorConfig {
   if (!value || typeof value !== 'object') return false
@@ -41,6 +43,17 @@ function CarCreator({ onBook }: CarCreatorProps) {
   const [config, setConfig] = useState<CarCreatorConfig | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [referencePhoto, setReferencePhoto] = useState<File | null>(null)
+  const [photoPreviewUrl, setPhotoPreviewUrl] = useState('')
+  const [photoError, setPhotoError] = useState('')
+  const photoInputRef = useRef<HTMLInputElement>(null)
+  const photoPreviewUrlRef = useRef<string | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (photoPreviewUrlRef.current) URL.revokeObjectURL(photoPreviewUrlRef.current)
+    }
+  }, [])
 
   const createCar = async (value: string) => {
     setLoading(true)
@@ -74,6 +87,38 @@ function CarCreator({ onBook }: CarCreatorProps) {
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     void createCar(prompt)
+  }
+
+  const handlePhotoChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const photo = event.currentTarget.files?.[0]
+    if (!photo) return
+
+    if (!acceptedPhotoTypes.includes(photo.type)) {
+      setPhotoError('Choose a JPG, PNG, or WebP image.')
+      event.currentTarget.value = ''
+      return
+    }
+    if (photo.size > maxPhotoSize) {
+      setPhotoError('Choose an image smaller than 5 MB.')
+      event.currentTarget.value = ''
+      return
+    }
+
+    if (photoPreviewUrlRef.current) URL.revokeObjectURL(photoPreviewUrlRef.current)
+    const previewUrl = URL.createObjectURL(photo)
+    photoPreviewUrlRef.current = previewUrl
+    setPhotoPreviewUrl(previewUrl)
+    setReferencePhoto(photo)
+    setPhotoError('')
+  }
+
+  const removePhoto = () => {
+    if (photoPreviewUrlRef.current) URL.revokeObjectURL(photoPreviewUrlRef.current)
+    photoPreviewUrlRef.current = null
+    setPhotoPreviewUrl('')
+    setReferencePhoto(null)
+    setPhotoError('')
+    if (photoInputRef.current) photoInputRef.current.value = ''
   }
 
   return (
@@ -122,6 +167,52 @@ function CarCreator({ onBook }: CarCreatorProps) {
               ))}
             </div>
             <div className="mt-2 flex justify-end text-[11px] text-[#69727d]">{prompt.length}/500</div>
+            <div className="mt-6">
+              <label className="mb-2 flex items-center gap-2 text-xs font-medium uppercase tracking-[0.15em] text-[#c0c6ce]" htmlFor="car-reference-photo">
+                <ImagePlus size={15} /> Optional reference photo
+              </label>
+              <div className="inline-flex rounded-full focus-within:ring-2 focus-within:ring-[#83c4ff] focus-within:ring-offset-2 focus-within:ring-offset-[#101317]">
+                <label
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#293038] bg-[#181d22] px-4 py-2.5 text-xs font-medium text-[#e7ebef] transition hover:border-[#83c4ff]"
+                  htmlFor="car-reference-photo"
+                >
+                  <ImagePlus size={14} /> {referencePhoto ? 'Replace photo' : 'Add a reference photo'}
+                </label>
+                <input
+                  accept="image/jpeg,image/png,image/webp"
+                  aria-describedby="car-reference-help car-reference-error"
+                  className="sr-only"
+                  id="car-reference-photo"
+                  onChange={handlePhotoChange}
+                  ref={photoInputRef}
+                  type="file"
+                />
+              </div>
+              <p className="mt-2 text-[11px] leading-5 text-[#69727d]" id="car-reference-help">
+                JPG, PNG, or WebP up to 5 MB. Preview stays in this browser; the photo is not sent to the AI or saved.
+              </p>
+              <p aria-live="polite" className="mt-1 min-h-4 text-xs text-[#ff9a9a]" id="car-reference-error" role="alert">
+                {photoError}
+              </p>
+              {referencePhoto && photoPreviewUrl && (
+                <div className="mt-3 flex items-center gap-3 rounded-xl border border-[#293038] bg-[#080a0c] p-2">
+                  <img
+                    alt="Your uploaded car reference"
+                    className="h-16 w-20 rounded-lg object-cover"
+                    src={photoPreviewUrl}
+                  />
+                  <span className="min-w-0 flex-1 truncate text-xs text-[#c0c6ce]">{referencePhoto.name}</span>
+                  <button
+                    aria-label="Remove reference photo"
+                    className="rounded-full p-2 text-[#aeb6c0] transition hover:bg-[#181d22] hover:text-white"
+                    onClick={removePhoto}
+                    type="button"
+                  >
+                    <X size={15} />
+                  </button>
+                </div>
+              )}
+            </div>
             <button
               className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#278cff] px-5 py-3.5 text-sm font-semibold text-[#030405] transition hover:bg-[#83c4ff] disabled:cursor-not-allowed disabled:opacity-50"
               disabled={loading || !prompt.trim() || prompt.length > 500}
@@ -149,6 +240,17 @@ function CarCreator({ onBook }: CarCreatorProps) {
                     {config.color.toUpperCase()}
                   </div>
                 </div>
+
+                {photoPreviewUrl && (
+                  <div className="mt-5 overflow-hidden rounded-xl border border-[#293038] bg-[#080a0c]/65">
+                    <img
+                      alt="Your uploaded car reference"
+                      className="h-40 w-full object-cover"
+                      src={photoPreviewUrl}
+                    />
+                    <p className="px-3 py-2 text-[10px] uppercase tracking-[0.16em] text-[#848d98]">Your visual reference · kept on this device</p>
+                  </div>
+                )}
 
                 <div className="mt-7 grid grid-cols-2 gap-3">
                   <div className="rounded-xl border border-[#293038] bg-[#080a0c]/65 p-4">
@@ -200,12 +302,18 @@ function CarCreator({ onBook }: CarCreatorProps) {
               </>
             ) : (
               <div className="flex min-h-64 flex-col items-center justify-center text-center">
-                <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-[#293038] bg-[#181d22] text-[#83c4ff]">
-                  <Sparkles size={20} />
-                </span>
+                {photoPreviewUrl ? (
+                  <img alt="Your uploaded car reference" className="mb-4 max-h-48 w-full rounded-xl object-cover" src={photoPreviewUrl} />
+                ) : (
+                  <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-[#293038] bg-[#181d22] text-[#83c4ff]">
+                    <Sparkles size={20} />
+                  </span>
+                )}
                 <h3 className="text-lg font-medium text-[#e7ebef]">Your next favorite ride</h3>
                 <p className="mt-2 max-w-xs text-sm leading-6 text-[#848d98]">
-                  Your custom car design will appear here, ready for the road.
+                  {photoPreviewUrl
+                    ? 'Your reference photo stays here beside your design. Describe your ideal ride to get started.'
+                    : 'Your custom car design will appear here, ready for the road.'}
                 </p>
               </div>
             )}

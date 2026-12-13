@@ -2,10 +2,17 @@ import '@google/model-viewer'
 import { useEffect, useState } from 'react'
 import { heroImage } from '../data/cars'
 
-function CarViewer() {
-  const [modelStatus, setModelStatus] = useState<'checking' | 'ready' | 'missing' | 'error'>('checking')
+type CarViewerProps = {
+  src?: string
+}
+
+function CarViewer({ src }: CarViewerProps) {
+  const [defaultModelStatus, setDefaultModelStatus] = useState<'checking' | 'ready' | 'missing' | 'error'>('checking')
+  const modelStatus = src ? 'ready' : defaultModelStatus
 
   useEffect(() => {
+    if (src) return
+
     let active = true
 
     fetch('/car.glb', { method: 'HEAD' })
@@ -13,27 +20,27 @@ function CarViewer() {
         if (!active) return
 
         if (!response.ok) {
-          setModelStatus(response.status === 404 ? 'missing' : 'error')
+          setDefaultModelStatus(response.status === 404 ? 'missing' : 'error')
           return
         }
 
         const contentType = response.headers.get('content-type') ?? ''
-        setModelStatus(contentType.includes('text/html') ? 'missing' : 'ready')
+        setDefaultModelStatus(contentType.includes('text/html') ? 'missing' : 'ready')
       })
       .catch(() => {
-        if (active) setModelStatus('error')
+        if (active) setDefaultModelStatus('error')
       })
 
     return () => {
       active = false
     }
-  }, [])
+  }, [src])
 
   return (
     <div className="hero-car-viewer">
       {modelStatus === 'ready' ? (
         <model-viewer
-          src="/car.glb"
+          src={src ?? '/car.glb'}
           alt="Interactive 360-degree view of a rental car"
           camera-controls
           auto-rotate

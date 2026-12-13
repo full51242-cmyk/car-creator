@@ -1,6 +1,8 @@
 import type { CarCategory } from './cars'
 import type { ExtraKey } from '../lib/booking'
 
+export type CarUploadKind = 'model' | 'image'
+
 export type CarWheels = 'stock' | 'sport' | 'forged'
 export type CarInterior = 'black' | 'red' | 'tan'
 

@@ -1,6 +1,6 @@
 import './App.css'
 import { addDaysToDate, formatLocalDate } from './lib/booking'
-import type { CarCreatorBookingDates, CarCreatorConfig } from './data/carCreator'
+import type { CarCreatorBookingDates, CarCreatorConfig, CarUploadKind } from './data/carCreator'
 import Booking from './sections/Booking'
 import CarCreator from './sections/CarCreator'
 import Contact from './sections/Contact'
@@ -15,7 +15,7 @@ import Reviews from './sections/Reviews'
 import Stats from './sections/Stats'
 import WhyChooseUs from './sections/WhyChooseUs'
 import WhatsAppButton from './sections/WhatsAppButton'
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { CarFilter, QuickBookingRequest } from './data/site'
 
 function App() {
@@ -25,6 +25,14 @@ function App() {
   const [creatorConfig, setCreatorConfig] = useState<CarCreatorConfig | null>(null)
   const [bookingCreatorConfig, setBookingCreatorConfig] = useState<CarCreatorConfig | null>(null)
   const [bookingOpen, setBookingOpen] = useState(false)
+  const [heroCarAsset, setHeroCarAsset] = useState<{ src: string; kind: CarUploadKind } | null>(null)
+  const heroCarObjectUrlRef = useRef<string | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (heroCarObjectUrlRef.current) URL.revokeObjectURL(heroCarObjectUrlRef.current)
+    }
+  }, [])
 
   const openBooking = useCallback((carId?: string) => {
     setBookingCarId(carId)
@@ -32,6 +40,12 @@ function App() {
     setBookingOpen(true)
   }, [])
   const closeBooking = useCallback(() => setBookingOpen(false), [])
+  const handleUseCarInHero = useCallback((file: File, kind: CarUploadKind) => {
+    if (heroCarObjectUrlRef.current) URL.revokeObjectURL(heroCarObjectUrlRef.current)
+    const src = URL.createObjectURL(file)
+    heroCarObjectUrlRef.current = src
+    setHeroCarAsset({ src, kind })
+  }, [])
 
   const handleSearch = (request: QuickBookingRequest) => {
     setBookingRequest(request)
@@ -68,10 +82,12 @@ function App() {
   return (
     <>
       <a className="skip-link" href="#main">Skip to content</a>
-      <Navbar onBookNow={() => openBooking()} />
+      <Navbar onBookNow={() => openBooking()} onUseCarInHero={handleUseCarInHero} />
       <main id="main">
         <Hero
           creatorConfig={creatorConfig}
+          customCarSrc={heroCarAsset?.src ?? null}
+          customCarKind={heroCarAsset?.kind ?? null}
           onBookCreated={handleCreatorBooking}
           onSearch={handleSearch}
         />

@@ -150,6 +150,32 @@
   background: color-mix(in srgb, var(--color-accent) 28%, transparent);
 }
 
+.nav-upload {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 14px;
+  border: 1px solid var(--color-line);
+  border-radius: 2px;
+  color: var(--color-chrome);
+  background: var(--color-surface);
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.035em;
+  transition: color 180ms ease, background 180ms ease, border-color 180ms ease;
+}
+
+.nav-upload:hover,
+.nav-upload:focus-visible {
+  border-color: color-mix(in srgb, var(--color-accent) 65%, var(--color-line));
+  color: var(--color-white);
+  background: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface));
+}
+
 .menu-toggle {
   display: none;
   width: 42px;
@@ -219,6 +245,13 @@
   height: clamp(500px, 42vw, 600px);
   min-width: 0;
   isolation: isolate;
+}
+
+.hero-car-upload-preview {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .hero-car-loading {
@@ -1358,6 +1391,174 @@
   color: var(--color-white);
 }
 
+.upload-modal-backdrop {
+  position: fixed;
+  z-index: 80;
+  inset: 0;
+  display: grid;
+  overflow-y: auto;
+  place-items: center;
+  padding: 20px;
+  background: color-mix(in srgb, var(--color-ink) 88%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+.upload-car-modal {
+  position: relative;
+  width: min(100%, 560px);
+  max-height: min(92svh, 820px);
+  overflow-y: auto;
+  padding: 32px;
+  border: 1px solid var(--color-line);
+  background: var(--color-night);
+  box-shadow: var(--shadow-card);
+}
+
+.upload-car-modal h2 {
+  margin: 0;
+  padding-right: 44px;
+  color: var(--color-chrome);
+  font-family: var(--font-display);
+  font-size: clamp(28px, 5vw, 38px);
+  font-weight: 500;
+  letter-spacing: -0.06em;
+}
+
+.upload-modal-intro {
+  margin: 8px 0 20px;
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.upload-modal-close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid var(--color-line);
+  color: var(--color-copy);
+  background: var(--color-surface);
+  cursor: pointer;
+}
+
+.upload-modal-close:hover,
+.upload-modal-close:focus-visible {
+  border-color: var(--color-accent);
+  color: var(--color-white);
+}
+
+.upload-dropzone {
+  display: flex;
+  min-height: 170px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  border: 1px dashed color-mix(in srgb, var(--color-white) 24%, transparent);
+  color: var(--color-chrome);
+  background: color-mix(in srgb, var(--color-surface) 70%, transparent);
+  text-align: center;
+  transition: border-color 180ms ease, background 180ms ease;
+}
+
+.upload-dropzone.is-dragging {
+  border-color: var(--color-accent-bright);
+  background: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface));
+}
+
+.upload-dropzone p {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.upload-dropzone > span,
+.upload-dropzone small {
+  color: var(--color-muted);
+  font-size: 10px;
+}
+
+.upload-choose-button {
+  min-height: 38px;
+  margin-block: 2px;
+  padding-inline: 14px;
+}
+
+.upload-modal-error {
+  margin: 10px 0 0;
+  color: #ff7777;
+  font-size: 11px;
+}
+
+.upload-preview {
+  height: min(38svh, 320px);
+  min-height: 190px;
+  margin-top: 16px;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  background: #07090b;
+}
+
+.upload-preview > img,
+.upload-preview > model-viewer {
+  display: block;
+  width: 100%;
+  height: calc(100% - 42px);
+  background: transparent;
+  object-fit: contain;
+}
+
+.upload-preview-info {
+  display: flex;
+  height: 42px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 12px;
+  border-top: 1px solid var(--color-line);
+  color: var(--color-copy);
+  font-size: 10px;
+}
+
+.upload-preview-info > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.upload-remove-button {
+  flex: 0 0 auto;
+  padding: 5px 8px;
+  border: 1px solid var(--color-line);
+  color: var(--color-copy);
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+}
+
+.upload-remove-button:hover,
+.upload-remove-button:focus-visible {
+  border-color: #ff7777;
+  color: #ff7777;
+}
+
+.upload-modal-note {
+  margin: 16px 0 0;
+  color: var(--color-muted);
+  font-size: 10px;
+  text-align: center;
+}
+
+.upload-use-button {
+  width: 100%;
+  margin-top: 14px;
+}
+
 .booking-dialog-heading {
   padding-right: 45px;
 }
@@ -1807,6 +2008,30 @@
 
   .nav-cta {
     margin-top: 15px;
+  }
+
+  .nav-upload {
+    width: 100%;
+    margin-top: 12px;
+  }
+
+  .upload-modal-backdrop {
+    padding: 12px;
+  }
+
+  .upload-car-modal {
+    max-height: 94svh;
+    padding: 24px 18px;
+  }
+
+  .upload-modal-close {
+    top: 14px;
+    right: 14px;
+  }
+
+  .upload-preview {
+    height: min(34svh, 260px);
+    min-height: 160px;
   }
 
   .hero-section {

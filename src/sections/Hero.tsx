@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react'
 import ShinyText from '../components/ShinyText'
-import type { CarCreatorBookingDates, CarCreatorConfig } from '../data/carCreator'
+import type { CarCreatorBookingDates, CarCreatorConfig, CarUploadKind } from '../data/carCreator'
 import { BRAND_NAME, MARKET_LABEL, type QuickBookingRequest } from '../data/site'
 import QuickBookingBar from './QuickBookingBar'
 
@@ -10,11 +10,13 @@ const CarViewer = lazy(() => import('./CarViewer'))
 
 type HeroProps = {
   creatorConfig: CarCreatorConfig | null
+  customCarSrc: string | null
+  customCarKind: CarUploadKind | null
   onBookCreated: (config: CarCreatorConfig, dates: CarCreatorBookingDates) => void
   onSearch: (request: QuickBookingRequest) => void
 }
 
-function Hero({ creatorConfig, onBookCreated, onSearch }: HeroProps) {
+function Hero({ creatorConfig, customCarSrc, customCarKind, onBookCreated, onSearch }: HeroProps) {
   return (
     <section className="hero-section" id="top">
       <div className="hero-silk" aria-hidden="true">
@@ -56,9 +58,15 @@ function Hero({ creatorConfig, onBookCreated, onSearch }: HeroProps) {
             <a className="button button-ghost" href="#how">How it works <ArrowUpRight size={16} /></a>
           </div>
         </div>
-        <Suspense fallback={<div className="hero-car-viewer hero-car-loading" role="status">Loading 3D viewer...</div>}>
-          <CarViewer />
-        </Suspense>
+        {customCarKind === 'image' && customCarSrc ? (
+          <div className="hero-car-viewer">
+            <img className="hero-car-upload-preview" src={customCarSrc} alt="Uploaded car preview" />
+          </div>
+        ) : (
+          <Suspense fallback={<div className="hero-car-viewer hero-car-loading" role="status">Loading 3D viewer...</div>}>
+            <CarViewer src={customCarKind === 'model' ? customCarSrc ?? undefined : undefined} />
+          </Suspense>
+        )}
         <div className="hero-booking">
           <QuickBookingBar creatorConfig={creatorConfig} onBookCreated={onBookCreated} onSearch={onSearch} />
         </div>
